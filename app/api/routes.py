@@ -19,7 +19,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.agent.planner import ProofDrivenPipeline
-from app.config import get_settings
+from app.config import active_model, get_settings
 from app.database.repository import RunStore
 from app.llm.client import LLMClient, make_client
 from app.verifier.docker_runner import DockerSandbox
@@ -93,7 +93,7 @@ def health(request: Request) -> HealthResponse:
         database=store.healthy(),
         docker=msg if ok else f"unavailable: {msg}",
         llm_configured=bool(os.environ.get("ANTHROPIC_API_KEY")) or request.app.state.client_factory is not make_client,
-        model=get_settings().model,
+        model=active_model(get_settings()),
     )
 
 
@@ -103,7 +103,7 @@ def investigate(req: InvestigateRequest, request: Request) -> InvestigateRespons
     targets = _validate_targets(req.regression_targets)
     store: RunStore = request.app.state.store
     run_id = uuid.uuid4().hex[:12]
-    store.create_run(run_id, str(repo), req.bug_report, req.mode, get_settings().model)
+    store.create_run(run_id, str(repo), req.bug_report, req.mode, active_model(get_settings()))
     factory: Callable[[], LLMClient] = request.app.state.client_factory
 
     def job() -> None:

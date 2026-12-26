@@ -30,7 +30,8 @@ This is a research prototype built to test one hypothesis, not a general coding 
 | SQLite persistence, FastAPI API, CLI with text and JSON reports | ✅ | ✅ integration | ✅ |
 | 25-bug benchmark with a hidden-ground-truth barrier | ✅ | ✅ leak tests | ✅ all 25 validated in Docker |
 | Baselines A/B, metrics, paired statistics, failure analysis, figures | ✅ | ✅ unit + smoke | ❌ no real-model run yet |
-| **Benchmark experiments with a real LLM** | ready to run | — | **NOT RUN** (no API credentials were available while building) |
+| Gemini provider (function calling, thought signatures, rate-limit backoff) | ✅ | ✅ unit (mocked SDK) | ✅ one real call (tool call returned correctly) |
+| **Benchmark experiments with a real LLM** | ready to run | — | **NOT RUN** |
 
 **No model results exist yet. None are reported or implied here.** All end-to-end runs so far used
 a hand-scripted responder (`app/llm/demo_script.py`, `app/evaluation/smoke.py`). These exercise the
@@ -105,7 +106,7 @@ app/
   tools/                  search_code, read_file, git_history, run_tests (+inspect_dependencies), code_index
   verifier/               docker_runner (sandbox), test_validator, patching, evidence (deterministic)
                           sandbox_plugin/pd_report_plugin.py  (structured pytest report, runs in-container)
-  llm/                    Anthropic client with cost accounting; scripted client for offline tests
+  llm/                    Anthropic and Gemini clients with usage accounting; scripted client for offline tests
   database/               SQLAlchemy models + RunStore
   evaluation/             benchmark (cases, leak-free workspaces, fault regions), baselines, metrics,
                           experiment runner, failure analysis, gt_runner, smoke responder
@@ -114,7 +115,7 @@ benchmarks/               cases.json (public), ground_truth.json (hidden), valid
 docs/PREREGISTRATION.md   evaluation protocol fixed before any model run
 examples/demo_userstore/  small repo with a stale-cache bug used by the demo and integration tests
 scripts/                  build_benchmark_manifest, validate_benchmark, run_experiment, make_report
-tests/                    unit + Docker integration tests (50 tests)
+tests/                    unit + Docker integration tests (62 tests)
 ```
 
 ## Setup
@@ -140,6 +141,34 @@ The default model is `claude-opus-5-6` at effort `medium`. Claude Opus 5.6 requi
 retention; under zero data retention, set `PROOFDRIVEN_MODEL=claude-opus-5-5`. The server-side
 refusal fallback is **off** by default (`PROOFDRIVEN_ENABLE_REFUSAL_FALLBACK`), because a fallback
 would silently swap models mid-experiment. The model that actually served each call is recorded.
+
+### Using Gemini instead of Claude
+
+ProofDriven can also run on Google Gemini through the official `google-genai` SDK
+(`app/llm/gemini.py`). Set these in the project's git-ignored `.env` file:
+
+```
+PROOFDRIVEN_PROVIDER=gemini
+PROOFDRIVEN_GEMINI_MODEL=gemini-2.5-flash
+PROOFDRIVEN_GEMINI_ENV_FILE=/path/to/file/containing/GEMINI_API_KEY   # or export GEMINI_API_KEY
+```
+
+How the client behaves:
+
+* **Conversation format:** it converts the harness's tool loop to Gemini function calling and
+  replays Gemini's thought signatures unchanged across turns.
+* **Tools:** automatic function calling is disabled, because the harness executes tools itself.
+* **Retries:** 429 and 5xx errors are retried with backoff, honouring the server's `retryDelay`.
+* **Cost:** cost is reported as $0 unless you set `PROOFDRIVEN_GEMINI_PRICE_IN_PER_M` /
+  `..._OUT_PER_M`. Token counts are always recorded.
+
+**Record the served model, not the requested one.** In a real test call on 2026-12-26, a request for
+`gemini-2.5-flash` was answered by `gemini-3.5-flash-lite` (taken from the response's
+`model_version`). The harness stores the served model for every call, in `models_served`.
+
+On Google's free tier, rate limits and daily caps can make a full benchmark run take several
+days. The experiment runner resumes where it stopped. Free-tier prompts may be used by Google to
+improve its products, so don't send private code on the free tier.
 
 Run the tests (Docker integration tests are skipped automatically if no daemon is running):
 

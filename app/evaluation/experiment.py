@@ -19,7 +19,7 @@ from typing import Callable
 
 from app.agent.investigator import Investigator, repo_overview
 from app.agent.planner import ProofDrivenPipeline
-from app.config import Settings, get_settings
+from app.config import Settings, active_model, get_settings
 from app.evaluation.baselines import single_shot_diagnose
 from app.evaluation.benchmark import (
     PublicCase, agent_task, assert_no_leak, build_workspace, fault_lines, fault_region, load_cases, load_ground_truth,
@@ -70,7 +70,7 @@ class ExperimentRunner:
     def run(self, cases: list[PublicCase]) -> None:
         self.sandbox.require()
         done = self.done()
-        meta = {"model": self.settings.model, "effort": self.settings.effort, "systems": self.systems,
+        meta = {"model": active_model(self.settings), "provider": self.settings.provider, "effort": self.settings.effort, "systems": self.systems,
                 "budgets": {k: getattr(self.settings, k) for k in ("max_steps", "max_tool_calls", "max_input_tokens",
                                                                     "max_output_tokens", "max_wall_seconds", "repro_runs")},
                 "confident_threshold": self.settings.confident_threshold, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -94,7 +94,7 @@ class ExperimentRunner:
         region = fault_region(case, gt, ws)
         region_lines = fault_lines(case, gt, ws)
         base = {"case_id": case.case_id, "split": case.split, "source": case.source, "difficulty": case.difficulty,
-                "category": case.category, "model": s.model}
+                "category": case.category, "model": active_model(s)}
         thr = s.confident_threshold
 
         if "single_llm" in todo:

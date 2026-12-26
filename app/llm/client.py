@@ -256,7 +256,14 @@ class ScriptedClient:
 
 
 def make_client(settings: Settings | None = None) -> LLMClient:
-    return AnthropicClient(settings)
+    s = settings or get_settings()
+    if s.provider == "gemini":
+        from app.llm.gemini import GeminiClient
+
+        return GeminiClient(s)
+    if s.provider != "anthropic":
+        raise ValueError(f"unknown provider: {s.provider!r} (expected 'anthropic' or 'gemini')")
+    return AnthropicClient(s)
 
 
 def call_with_submit_tool(

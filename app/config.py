@@ -13,10 +13,17 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="PROOFDRIVEN_", env_file=".env", env_file_encoding="utf-8", extra="ignore"
+        env_prefix="PROOFDRIVEN_", env_file=str(PROJECT_ROOT / ".env"), env_file_encoding="utf-8", extra="ignore"
     )
 
     # --- LLM -----------------------------------------------------------------------------
+    provider: str = "anthropic"  # anthropic | gemini
+    # Gemini: key from GEMINI_API_KEY / GOOGLE_API_KEY env vars, else from this dotenv file.
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_env_file: Path | None = None
+    gemini_max_retries: int = 6  # rate-limit (429) / server-error retries with backoff
+    gemini_price_in_per_m: float = 0.0  # USD per 1M tokens; 0 = free tier / not configured
+    gemini_price_out_per_m: float = 0.0
     # The API key is read from ANTHROPIC_API_KEY by the SDK itself; we never store it.
     model: str = "claude-opus-5-6"
     effort: str = "medium"  # low | medium | high | xhigh | max
@@ -62,6 +69,10 @@ class Settings(BaseSettings):
     # --- Evaluation ------------------------------------------------------------------------------
     confident_threshold: float = 0.8  # pre-registered, see docs/PREREGISTRATION.md
     seed: int = 1234
+
+
+def active_model(s: "Settings") -> str:
+    return s.gemini_model if s.provider == "gemini" else s.model
 
 
 @lru_cache(maxsize=1)
