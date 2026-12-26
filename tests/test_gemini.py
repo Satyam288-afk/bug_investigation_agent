@@ -178,3 +178,28 @@ def test_submit_tool_helper_on_gemini():
     c, _ = client([resp([types.Part(text="no tool")]), resp([call("submit_x", {"a": 1})])])
     out, usage, _ = call_with_submit_tool(c, system="s", user="u", tool={"name": "submit_x", "input_schema": {"type": "object"}})
     assert out == {"a": 1} and usage.calls == 2
+
+
+def test_network_timeout_retried_then_wrapped():
+    import httpx2
+    to = httpx2.ReadTimeout("The read operation timed out")
+    c, slept = client([to, resp([types.Part(text="ok")])])
+    assert c.create(system="s", messages=[{"role": "user", "content": "hi"}]).text == "ok"
+    assert len(slept) == 1
+    c, slept = client([to, to, to], gemini_max_retries=2)
+    with pytest.raises(LLMError):
+        c.create(system="s", messages=[{"role": "user", "content": "hi"}])
+    c, _ = client([ValueError("unexpected")])
+    with pytest.raises(LLMError):
+        c.create(system="s", messages=[{"role": "user", "content": "hi"}])
+
+
+def test_daily_quota_fails_fast_without_retry():
+    from app.llm.client import LLMQuotaExhausted
+    e = errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message":
+        "Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, "
+        "limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit"}})
+    c, slept = client([e])
+    with pytest.raises(LLMQuotaExhausted):
+        c.create(system="s", messages=[{"role": "user", "content": "hi"}])
+    assert slept == []

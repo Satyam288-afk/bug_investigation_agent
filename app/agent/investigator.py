@@ -20,7 +20,7 @@ from app.agent.prompts import (
     SUBMIT_HYPOTHESES_TOOL,
 )
 from app.config import Settings, get_settings
-from app.llm.client import LLMClient, LLMError, _block_to_log
+from app.llm.client import LLMClient, LLMError, LLMQuotaExhausted, _block_to_log
 from app.schemas.diagnosis import InvestigationResult, LLMUsage, ToolCallRecord
 from app.tools.base import RepoContext, ToolRegistry, truncate
 from app.tools.git_history import make_git_tool
@@ -105,6 +105,8 @@ class Investigator:
             step += 1
             try:
                 resp = self.client.create(system=INVESTIGATOR_SYSTEM, messages=messages, tools=tools)
+            except LLMQuotaExhausted:
+                raise
             except LLMError as e:
                 log.error("LLM error during investigation: %s", e)
                 stop_reason = f"llm_error: {e}"

@@ -8,3 +8,4 @@ __pycache__/
 benchmarks/.cache/
 experiments/runs/
 experiments/smoke_*/
+experiments/pilot_*/

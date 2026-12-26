@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from app.config import Settings, get_settings
-from app.llm.client import LLMError, LLMRefusal, LLMResponse, ToolCall
+from app.llm.client import LLMError, LLMQuotaExhausted, LLMRefusal, LLMResponse, ToolCall
 from app.schemas.diagnosis import LLMUsage
 
 log = logging.getLogger(__name__)
@@ -38,6 +38,26 @@ RETRYABLE_CODES = {429, 500, 502, 503, 504}
 
 class GeminiKeyMissing(LLMError):
     pass
+
+
+def _is_daily_quota(e: Exception) -> bool:
+    """True for per-day quota violations, which no amount of short backoff will clear."""
+    text = f"{getattr(e, 'details', '')} {e}"
+    return bool(re.search(r"PerDay|per day|requests per day|_per_day", text, re.I))
+
+
+def _is_transport_error(e: Exception) -> bool:
+    """Timeouts / connection failures from the HTTP stack (httpx2 or httpx) or the OS."""
+    if isinstance(e, (TimeoutError, ConnectionError)):
+        return True
+    for mod in ("httpx2", "httpx"):
+        try:
+            m = __import__(mod)
+        except ImportError:
+            continue
+        if isinstance(e, (m.TimeoutException, m.TransportError)):
+            return True
+    return False
 
 
 def read_dotenv_value(path: Path, names: tuple[str, ...] = KEY_VARS) -> str | None:
@@ -202,12 +222,21 @@ class GeminiClient:
                 return self._client.models.generate_content(model=self.settings.gemini_model, contents=contents, config=config)
             except self._errors.APIError as e:
                 code = getattr(e, "code", None)
+                if code == 429 and _is_daily_quota(e):
+                    raise LLMQuotaExhausted(f"Gemini daily quota exhausted: {str(e)[:400]}") from e
                 if code not in RETRYABLE_CODES or attempt >= self.settings.gemini_max_retries:
                     raise LLMError(f"Gemini API error {code}: {str(e)[:500]}") from e
                 delay = self._retry_delay(e) or min(60.0, 2.0 * 2 ** attempt) * (0.75 + 0.5 * random.random())
                 log.warning("Gemini %s; retry %d/%d in %.1fs", code, attempt + 1, self.settings.gemini_max_retries, delay)
-                self._sleep(delay)
-                attempt += 1
+            except Exception as e:  # network-level: timeouts, resets, DNS (not API errors)
+                if not _is_transport_error(e):
+                    raise LLMError(f"Gemini client error {type(e).__name__}: {str(e)[:500]}") from e
+                if attempt >= self.settings.gemini_max_retries:
+                    raise LLMError(f"Gemini network error after retries: {type(e).__name__}: {e}") from e
+                delay = min(60.0, 2.0 * 2 ** attempt) * (0.75 + 0.5 * random.random())
+                log.warning("Gemini %s; retry %d/%d in %.1fs", type(e).__name__, attempt + 1, self.settings.gemini_max_retries, delay)
+            self._sleep(delay)
+            attempt += 1
 
     @staticmethod
     def _retry_delay(e: Exception) -> float | None:

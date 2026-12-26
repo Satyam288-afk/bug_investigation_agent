@@ -20,7 +20,7 @@ from typing import Callable
 from app.agent.investigator import Investigator
 from app.agent.test_generator import FixGenerator, TestGenerator
 from app.config import Settings, get_settings
-from app.llm.client import LLMClient, LLMError
+from app.llm.client import LLMClient, LLMError, LLMQuotaExhausted
 from app.schemas.diagnosis import (
     BaselineClass,
     DiagnosisReport,
@@ -160,6 +160,8 @@ class ProofDrivenPipeline:
             report.hypotheses = outcomes
             report.usage = usage
             self._aggregate(report)
+        except LLMQuotaExhausted:
+            raise
         except LLMError as e:
             report.error = f"LLM error: {e}"
             report.status = VerificationStatus.INCONCLUSIVE if mode == "proofdriven" else VerificationStatus.UNVERIFIED
@@ -249,6 +251,8 @@ class ProofDrivenPipeline:
                     elif ev.patched_class == PatchedClass.PASSED:
                         ev.regression_class, ev.new_failures, _ = classify_regression(targets, None, None)
                 shutil.rmtree(patched_master.parent, ignore_errors=True)
+        except LLMQuotaExhausted:
+            raise
         except LLMError as e:
             llm_error = f"LLM error during test/fix generation: {e}"
             log.warning(llm_error)

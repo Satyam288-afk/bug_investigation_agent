@@ -27,7 +27,7 @@ from app.evaluation.benchmark import (
 from app.evaluation.failure_analysis import categorize_proofdriven, categorize_unverified
 from app.evaluation.gt_runner import run_generated_test_on
 from app.evaluation.metrics import judge_locations
-from app.llm.client import LLMClient, LLMError
+from app.llm.client import LLMClient, LLMError, LLMQuotaExhausted, LLMRefusal
 from app.schemas.diagnosis import BaselineClass, PatchedClass, RegressionClass, VerificationStatus
 from app.tools.base import RepoContext
 from app.tools.run_tests import RepoEnvironment
@@ -35,6 +35,11 @@ from app.verifier.docker_runner import DockerSandbox
 
 log = logging.getLogger(__name__)
 SYSTEMS = ("single_llm", "investigation_agent", "proofdriven")
+
+
+class InfraSkip(Exception):
+    """An infrastructure problem (LLM outage, not a model behaviour) prevented a valid result.
+    Nothing is recorded for the affected systems, so a resumed run retries them."""
 
 
 def _usage_fields(u) -> dict:
@@ -80,7 +85,25 @@ class ExperimentRunner:
             if not todo:
                 continue
             log.info("case %s: %s", case.case_id, todo)
-            self._run_case(case, todo)
+            try:
+                self._run_case(case, todo)
+            except LLMQuotaExhausted as e:
+                log.error("provider quota exhausted at case %s; stopping. Re-run the same command later to resume. (%s)",
+                          case.case_id, str(e)[:200])
+                (self.out / "STOPPED_QUOTA.txt").write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {case.case_id}: {e}\n")
+                return
+            except InfraSkip as e:
+                log.warning("case %s skipped (infrastructure, will be retried on resume): %s", case.case_id, e)
+                continue
+            except Exception as e:  # harness bug: record it so it is visible and not retried forever
+                log.exception("case %s failed", case.case_id)
+                missing = [s for s in todo if (case.case_id, s) not in self.done()]
+                for sysname in missing:
+                    self._write({"case_id": case.case_id, "split": case.split, "source": case.source,
+                                 "difficulty": case.difficulty, "category": case.category, "system": sysname,
+                                 "status": "ERROR", "asserted": False, "correct": False, "file_correct": False,
+                                 "confident": False, "llm_confidence": None, "failure_category": "harness_error",
+                                 "error": f"{type(e).__name__}: {str(e)[:500]}"})
 
     # ------------------------------------------------------------------------------------------
     def _run_case(self, case: PublicCase, todo: list[str]) -> None:
@@ -107,9 +130,13 @@ class ExperimentRunner:
                        "llm_confidence": d.llm_confidence, "confident": d.llm_confidence >= thr, "status": "UNVERIFIED",
                        "diagnosis": d.description, "locations": _locs(d.locations), "latency_s": d.latency_s,
                        "context_files": d.context_files, **_usage_fields(d.usage), "error": None}
-            except LLMError as e:
+            except LLMRefusal as e:  # a model behaviour: recorded
                 row = {**base, "system": "single_llm", "asserted": False, "correct": False, "file_correct": False,
-                       "llm_confidence": None, "confident": False, "status": "ERROR", "error": str(e), "latency_s": None}
+                       "llm_confidence": None, "confident": False, "status": "REFUSED", "error": str(e), "latency_s": None}
+            except LLMQuotaExhausted:
+                raise
+            except LLMError as e:  # an outage: not recorded, retried on resume
+                raise InfraSkip(f"single_llm: {e}") from e
             row["failure_category"] = categorize_unverified(row)
             self._write(row)
 
@@ -120,6 +147,9 @@ class ExperimentRunner:
             t0 = time.monotonic()
             inv = Investigator(client, s).run(ctx, task.bug_report, env)
             inv_latency = time.monotonic() - t0
+            if inv.stop_reason.startswith("llm_error") and "refused" not in inv.stop_reason:
+                raise InfraSkip(f"investigation: {inv.stop_reason[:200]}")
+            pending: list[dict] = []  # B and ProofDriven rows are written together (paired design)
             read_fault = any(f in inv.files_read for f in region)
             hyp_rows = []
             for h in inv.hypotheses:
@@ -140,7 +170,7 @@ class ExperimentRunner:
                        "latency_s": round(inv_latency, 2), **_usage_fields(inv.usage), **inv_common,
                        "error": None if inv.hypotheses else inv.stop_reason}
                 row["failure_category"] = categorize_unverified(row)
-                self._write(row)
+                pending.append(row)
             if "proofdriven" in todo:
                 pipe = ProofDrivenPipeline(client, s, self.sandbox)
                 t1 = time.monotonic()
@@ -187,7 +217,12 @@ class ExperimentRunner:
                        "n_patches_validated": n_valid, "run_dir": str(res.run_dir), "error": rep.error,
                        "top_hypothesis_correct": bool(top and top["correct"])}
                 row["failure_category"] = categorize_proofdriven(row)
-                self._write(row)
+                llm_outage = any(h.get("failure_category") == "llm_error" for h in hyp_rows) or (rep.error or "").startswith("LLM error")
+                if llm_outage:
+                    raise InfraSkip(f"proofdriven verification: {rep.error or 'LLM error during test/fix generation'}")
+                pending.append(row)
+            for r in pending:
+                self._write(r)
 
 
 def select_cases(split: str | None, case_ids: list[str] | None) -> list[PublicCase]:

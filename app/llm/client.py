@@ -57,6 +57,11 @@ class LLMRefusal(LLMError):
     pass
 
 
+class LLMQuotaExhausted(LLMError):
+    """Provider quota (e.g. a free-tier daily request cap) is used up. This says nothing about the
+    system under test, so the harness must stop and must never record it as a result."""
+
+
 @dataclass
 class ToolCall:
     id: str
