@@ -1,0 +1,45 @@
+{
+ "schedkit-1": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "schedkit/durations.py",
+    "old": "_TOKEN = re.compile(r\"(\\d+(?:\\.\\d+)?)(ms|d|h|m|s)\")",
+    "new": "_TOKEN = re.compile(r\"(\\d+(?:\\.\\d+)?)(d|h|m|s|ms)\")"
+   }
+  ],
+  "bug_report": "parse_duration('250ms') raises ValueError('malformed duration') instead of returning 0.25. Durations like '1h30m' and '45s' parse fine. The README lists 'ms' as a supported unit.",
+  "root_cause": "In the token regex the alternation lists 'm' before 'ms', so 'ms' matches 'm' and the trailing 's' breaks the scan.",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ "schedkit-2": {
+  "introduce": "commit",
+  "commit_message": "Use isoweekday in is_weekend for readability",
+  "edits": [
+   {
+    "path": "schedkit/calendar.py",
+    "old": "    return d.weekday() >= 5",
+    "new": "    return d.isoweekday() >= 5"
+   }
+  ],
+  "bug_report": "Business day counts are wrong after upgrading. business_days_between(date(2024, 1, 5), date(2024, 1, 6)) (a Friday) returns 0, but Friday is a working day so it should be 1. Some of our deadline calculations now skip Fridays.",
+  "root_cause": "is_weekend() was changed to isoweekday() (Mon=1..Sun=7) but kept the '>= 5' threshold, so Friday is treated as weekend.",
+  "difficulty": "easy",
+  "category": "regression"
+ },
+ "schedkit-3": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "schedkit/calendar.py",
+    "old": "    days_ahead = (weekday - after.weekday()) % 7\n    candidate += timedelta(days=days_ahead)\n    if candidate <= after:\n        candidate += timedelta(days=7)",
+    "new": "    days_ahead = (weekday - after.weekday()) % 7 or 7\n    candidate += timedelta(days=days_ahead)"
+   }
+  ],
+  "bug_report": "next_occurrence skips a whole week when the target weekday is today and the time hasn't passed yet. On Monday 2024-01-01 at 08:00, next_occurrence(now, weekday=0, hour=9) returns Monday 2024-01-08 09:00 instead of 2024-01-01 09:00.",
+  "root_cause": "next_occurrence forces days_ahead to 7 when the weekday matches ('% 7 or 7') instead of comparing the candidate time with `after`.",
+  "difficulty": "medium",
+  "category": "logic"
+ }
+}

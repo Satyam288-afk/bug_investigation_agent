@@ -1,0 +1,65 @@
+{
+ "tinyconfig-1": {
+  "introduce": "commit",
+  "commit_message": "Simplify layer merging in from_layers",
+  "edits": [
+   {
+    "path": "tinyconfig/core.py",
+    "old": "            merged = deep_merge(merged, layer)",
+    "new": "            merged = deep_merge(layer, merged)"
+   }
+  ],
+  "bug_report": "Profile overrides stopped working. With\n\n    Config.from_layers({'db': {'port': 5432}}, {'db': {'port': 6543}})\n\nI expect later layers to win (port 6543), but `cfg.get('db.port')` returns 5432 - the value from the first/default layer. Keys that only exist in the later layer do show up.",
+  "root_cause": "from_layers calls deep_merge with arguments swapped, so earlier layers override later ones.",
+  "difficulty": "easy",
+  "category": "regression"
+ },
+ "tinyconfig-2": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "tinyconfig/interpolate.py",
+    "old": "        if op == \":-\":\n            return value if value else default",
+    "new": "        if op == \":-\":\n            return value if value is not None else default"
+   }
+  ],
+  "bug_report": "`${VAR:-default}` does not fall back to the default when VAR is set to an empty string. With environ={'LOG_LEVEL': ''}, interpolating '${LOG_LEVEL:-info}' gives '' instead of 'info'. The README says `:-` should use the default when the variable is unset *or empty*.",
+  "root_cause": "The ':-' branch in interpolate() only checks for None, treating ':-' like '-'; empty strings must also trigger the default.",
+  "difficulty": "easy",
+  "category": "logic"
+ },
+ "tinyconfig-3": {
+  "introduce": "commit",
+  "commit_message": "Speed up dotted-path resolution",
+  "edits": [
+   {
+    "path": "tinyconfig/core.py",
+    "old": "        node = self._data\n        for segment in _split_path(path):\n            if isinstance(node, list):\n                try:\n                    node = node[int(segment)]\n                except (ValueError, IndexError):\n                    raise ConfigError(path)\n            elif isinstance(node, dict):\n                if segment not in node:\n                    raise ConfigError(path)\n                node = node[segment]\n            else:\n                raise ConfigError(path)\n        return node",
+    "new": "        try:\n            return functools.reduce(operator.getitem, _split_path(path), self._data)\n        except (KeyError, IndexError, TypeError):\n            raise ConfigError(path)"
+   },
+   {
+    "path": "tinyconfig/core.py",
+    "old": "import copy\n",
+    "new": "import copy\nimport functools\nimport operator\n"
+   }
+  ],
+  "bug_report": "Since the last update, reading list elements by path fails. `Config({'servers': [{'host': 'a'}, {'host': 'b'}]}).get('servers.1.host')` raises ConfigError instead of returning 'b'. Plain nested dict paths like 'db.host' still work.",
+  "root_cause": "Config._resolve was rewritten with reduce(operator.getitem); string segments like '1' are not converted to int for lists, so list indexing raises TypeError -> ConfigError.",
+  "difficulty": "medium",
+  "category": "regression"
+ },
+ "tinyconfig-4": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "tinyconfig/coerce.py",
+    "old": "        digits = stripped.lstrip(\"-\")\n        if len(digits) > 1 and digits.startswith(\"0\"):\n            return text\n        return int(stripped)",
+    "new": "        return int(stripped)"
+   }
+  ],
+  "bug_report": "ZIP codes lose their leading zero: a config value '02134' read via Config.get comes back as the integer 2134. The coerce_value docstring says integers with leading zeros are kept as strings.",
+  "root_cause": "coerce_value converts any digit string to int without the leading-zero guard.",
+  "difficulty": "easy",
+  "category": "logic"
+ }
+}

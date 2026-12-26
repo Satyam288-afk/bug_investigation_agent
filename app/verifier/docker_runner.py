@@ -135,6 +135,20 @@ class DockerSandbox:
         cp = self._docker(["image", "inspect", "-f", "{{.Id}}", tag], timeout=30)
         return cp.stdout.strip() if cp.returncode == 0 else None
 
+    def _staged_plugin_dir(self) -> Path:
+        """Copy the in-container pytest plugin into the work dir. Bind-mount sources must be host
+        paths; the work dir is the one location shared with the host when the service itself runs
+        in a container (see docker-compose.yml)."""
+        dst = self.settings.work_dir / "_sandbox_plugin"
+        dst.mkdir(parents=True, exist_ok=True)
+        src = PLUGIN_DIR / "pd_report_plugin.py"
+        target = dst / src.name
+        if not target.exists() or target.read_bytes() != src.read_bytes():
+            shutil.copy(src, target)
+        dst.chmod(0o755)
+        target.chmod(0o644)
+        return dst
+
     # ------------------------------------------------------------------ environment images
     def env_tag(self, spec: EnvSpec, repo: Path) -> str:
         h = hashlib.sha256()
@@ -221,7 +235,7 @@ class DockerSandbox:
             "-e", f"PYTHONPATH={py_path}", "-e", "PD_REPORT=/pd_out/report.json",
             "-e", "TZ=UTC", "-e", "LC_ALL=C.UTF-8",
             "-v", f"{repo_copy.resolve()}:/work:rw",
-            "-v", f"{PLUGIN_DIR}:/pd_plugin:ro",
+            "-v", f"{self._staged_plugin_dir()}:/pd_plugin:ro",
             "-v", f"{out_dir}:/pd_out:rw",
         ]
         if tests_dir is not None:

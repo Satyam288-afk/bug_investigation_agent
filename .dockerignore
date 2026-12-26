@@ -1,0 +1,6 @@
+.venv
+.proofdriven
+benchmarks/.cache
+experiments
+.git
+**/__pycache__

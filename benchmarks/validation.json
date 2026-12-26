@@ -1,0 +1,1035 @@
+{
+ "pyledger-1": {
+  "case_id": "pyledger-1",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_pyledger_1.py::test_allocate_preserves_total": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert 9999 == 10000\n +  where 9999 = sum(<generator object test_allocate_preserves_total.<locals>.<genexpr> at 0xffffa41ea500>)"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_pyledger_1.py::test_allocate_preserves_total": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 4,
+   "counts": {
+    "passed": 3,
+    "failed": 1
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "pyledger/allocate.py": [
+    "allocate"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.4
+ },
+ "pyledger-2": {
+  "case_id": "pyledger-2",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_pyledger_2.py::test_half_up_rounding": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert Decimal('2.34') == Decimal('2.35')\n +  where Decimal('2.34') = Money('2.34', 'USD').amount\n +    where Money('2.34', 'USD') = Money('2.345')\n +  and   Decimal('2.35') = Decimal('2.35')"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_pyledger_2.py::test_half_up_rounding": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 4,
+   "counts": {
+    "passed": 4
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "pyledger/money.py": [
+    "to_cents"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.2
+ },
+ "pyledger-3": {
+  "case_id": "pyledger-3",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_pyledger_3.py::test_tax_on_discounted_subtotal": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert Money('10.00', 'USD') == Money('8.00', 'USD')\n +  where Money('10.00', 'USD') = tax()\n +    where tax = Invoice(currency='USD', tax_rate=Decimal('0.10'), discount=Money('20.00', 'USD'), items=[LineItem(description='a', unit_price=Money('50.00', 'USD'), quantity=2)]).tax\n +  and   Money('8.00'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_pyledger_3.py::test_tax_on_discounted_subtotal": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 4,
+   "counts": {
+    "passed": 4
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "pyledger/invoice.py": [
+    "Invoice.tax"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.2
+ },
+ "schedkit-1": {
+  "case_id": "schedkit-1",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_schedkit_1.py::test_ms_unit": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "ValueError: malformed duration: '250ms'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_schedkit_1.py::test_ms_unit": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 5,
+   "counts": {
+    "passed": 5
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "schedkit/durations.py": [
+    "<module>"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.2
+ },
+ "schedkit-2": {
+  "case_id": "schedkit-2",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_schedkit_2.py::test_friday_is_business_day": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert 0 == 1\n +  where 0 = business_days_between(datetime.date(2024, 1, 5), datetime.date(2024, 1, 6))\n +    where datetime.date(2024, 1, 5) = date(2024, 1, 5)\n +    and   datetime.date(2024, 1, 6) = date(2024, 1, 6)"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_schedkit_2.py::test_friday_is_business_day": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 5,
+   "counts": {
+    "passed": 5
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "schedkit/calendar.py": [
+    "is_weekend"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.4
+ },
+ "schedkit-3": {
+  "case_id": "schedkit-3",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_schedkit_3.py::test_same_day_later_time": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert datetime.datetime(2024, 1, 8, 9, 0) == datetime.datetime(2024, 1, 1, 9, 0)\n +  where datetime.datetime(2024, 1, 8, 9, 0) = next_occurrence(datetime.datetime(2024, 1, 1, 8, 0), 0, 9)\n +    where datetime.datetime(2024, 1, 1, 8, 0) = datetime(2024, 1, 1, 8)\n +  and   datetime.datetime(2024, 1, "
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_schedkit_3.py::test_same_day_later_time": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 5,
+   "counts": {
+    "passed": 5
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "schedkit/calendar.py": [
+    "next_occurrence"
+   ]
+  },
+  "valid": true,
+  "seconds": 3.0
+ },
+ "tinyconfig-1": {
+  "case_id": "tinyconfig-1",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_1.py::test_later_layers_win": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert 5432 == 6543\n +  where 5432 = get('db.port')\n +    where get = <tinyconfig.core.Config object at 0xffffa8b9acf0>.get"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_1.py::test_later_layers_win": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 7,
+   "counts": {
+    "failed": 1,
+    "passed": 6
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tinyconfig/core.py": [
+    "Config.from_layers"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.3
+ },
+ "tinyconfig-2": {
+  "case_id": "tinyconfig-2",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_2.py::test_colon_dash_empty_uses_default": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert '' == 'info'\n  \n  - info"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_2.py::test_colon_dash_empty_uses_default": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 7,
+   "counts": {
+    "passed": 7
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tinyconfig/interpolate.py": [
+    "interpolate.repl"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.1
+ },
+ "tinyconfig-3": {
+  "case_id": "tinyconfig-3",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_3.py::test_list_index_paths": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "ConfigError: 'servers.1.host'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_3.py::test_list_index_paths": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 7,
+   "counts": {
+    "passed": 7
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tinyconfig/core.py": [
+    "Config._resolve"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.3
+ },
+ "tinyconfig-4": {
+  "case_id": "tinyconfig-4",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_4.py::test_leading_zero_kept": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert 2134 == '02134'\n +  where 2134 = coerce_value('02134')"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "_gt/test_gt_tinyconfig_4.py::test_leading_zero_kept": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 7,
+   "counts": {
+    "passed": 7
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tinyconfig/coerce.py": [
+    "coerce_value"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.2
+ },
+ "tqdm-3": {
+  "case_id": "tqdm-3",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "tqdm/tests/tests_tqdm.py::test_bool": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "TypeError: 'NoneType' object cannot be interpreted as an integer"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "tqdm/tests/tests_tqdm.py::test_bool": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 56,
+   "counts": {
+    "passed": 55,
+    "skipped": 1
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tqdm/_tqdm.py": [
+    "tqdm"
+   ]
+  },
+  "valid": true,
+  "seconds": 3.5
+ },
+ "tqdm-9": {
+  "case_id": "tqdm-9",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "tqdm/tests/tests_tqdm.py::test_si_format": "failed",
+    "tqdm/tests/tests_tqdm.py::test_update": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: assert '10.0K ' in '  0%|          | 1.00/10.00K [00:01<2:46:38, 1.00it/s]'\n +  where '  0%|          | 1.00/10.00K [00:01<2:46:38, 1.00it/s]' = format_meter(1, 9999, 1, unit_scale=True)",
+    "TypeError: object of type 'NoneType' has no len()"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "tqdm/tests/tests_tqdm.py::test_si_format": "passed",
+    "tqdm/tests/tests_tqdm.py::test_update": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 13,
+   "counts": {
+    "passed": 13
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "tqdm/_tqdm.py": [
+    "format_sizeof",
+    "tqdm.__len__"
+   ]
+  },
+  "valid": true,
+  "seconds": 2.2
+ },
+ "youtube-dl-1": {
+  "case_id": "youtube-dl-1",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_match_str": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: True is not false"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_match_str": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 79,
+   "counts": {
+    "passed": 79
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "_match_one"
+   ]
+  },
+  "valid": true,
+  "seconds": 10.6
+ },
+ "youtube-dl-11": {
+  "case_id": "youtube-dl-11",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_str_to_int": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "TypeError: expected string or bytes-like object"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_str_to_int": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 88,
+   "counts": {
+    "passed": 88
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "str_to_int"
+   ]
+  },
+  "valid": true,
+  "seconds": 10.7
+ },
+ "youtube-dl-13": {
+  "case_id": "youtube-dl-13",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_urljoin": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: None != 'rtmp://foo.de'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_urljoin": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 81,
+   "counts": {
+    "passed": 81
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "urljoin"
+   ]
+  },
+  "valid": true,
+  "seconds": 10.2
+ },
+ "youtube-dl-17": {
+  "case_id": "youtube-dl-17",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_cli_bool_option": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: "
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_cli_bool_option": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 76,
+   "counts": {
+    "passed": 76
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "cli_bool_option"
+   ]
+  },
+  "valid": true,
+  "seconds": 9.4
+ },
+ "youtube-dl-19": {
+  "case_id": "youtube-dl-19",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_YoutubeDL.py::TestYoutubeDL::test_prepare_filename": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: 'Hello /usr/local/bin:/usr/local/sbin:/usr/local[30 chars]/bin' != 'Hello $PATH'\n- Hello /usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n+ Hello $PATH\n"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_YoutubeDL.py::TestYoutubeDL::test_prepare_filename": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 19,
+   "counts": {
+    "passed": 19
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/YoutubeDL.py": [
+    "YoutubeDL.prepare_filename"
+   ]
+  },
+  "valid": true,
+  "seconds": 12.6
+ },
+ "youtube-dl-20": {
+  "case_id": "youtube-dl-20",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_get_element_by_attribute": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: None != 'foo'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_get_element_by_attribute": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 76,
+   "counts": {
+    "passed": 76
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "get_elements_by_attribute"
+   ]
+  },
+  "valid": true,
+  "seconds": 9.5
+ },
+ "youtube-dl-28": {
+  "case_id": "youtube-dl-28",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unescape_html": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "ValueError: chr() arg not in range(0x110000)"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unescape_html": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 50,
+   "counts": {
+    "passed": 50
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "_htmlentity_transform"
+   ]
+  },
+  "valid": true,
+  "seconds": 7.2
+ },
+ "youtube-dl-3": {
+  "case_id": "youtube-dl-3",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unescape_html": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: '&a&quot;' != '&a\"'\n- &a&quot;\n+ &a\"\n"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unescape_html": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 76,
+   "counts": {
+    "passed": 76
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "unescapeHTML"
+   ]
+  },
+  "valid": true,
+  "seconds": 9.2
+ },
+ "youtube-dl-31": {
+  "case_id": "youtube-dl-31",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_parse_duration": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: None != 180"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_parse_duration": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 32,
+   "counts": {
+    "passed": 32
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "parse_duration"
+   ]
+  },
+  "valid": true,
+  "seconds": 5.5
+ },
+ "youtube-dl-32": {
+  "case_id": "youtube-dl-32",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_strip_jsonp": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_strip_jsonp": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 30,
+   "counts": {
+    "passed": 30
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "strip_jsonp"
+   ]
+  },
+  "valid": true,
+  "seconds": 5.6
+ },
+ "youtube-dl-33": {
+  "case_id": "youtube-dl-33",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_parse_iso8601": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "ValueError: unconverted data remains: .1234"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_parse_iso8601": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 31,
+   "counts": {
+    "failed": 2,
+    "passed": 29
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "parse_iso8601"
+   ]
+  },
+  "valid": true,
+  "seconds": 5.6
+ },
+ "youtube-dl-43": {
+  "case_id": "youtube-dl-43",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_url_basename": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AssertionError: '' != 'trailer.mp4'\n+ trailer.mp4"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_url_basename": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 15,
+   "counts": {
+    "passed": 15
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "url_basename"
+   ]
+  },
+  "valid": true,
+  "seconds": 4.0
+ },
+ "youtube-dl-5": {
+  "case_id": "youtube-dl-5",
+  "no_leak": true,
+  "gt_buggy": {
+   "exit": 1,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unified_timestamps": "failed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": [
+    "AttributeError: 'tuple' object has no attribute 'timetuple'"
+   ]
+  },
+  "gt_fixed": {
+   "exit": 0,
+   "outcomes": {
+    "test/test_utils.py::TestUtil::test_unified_timestamps": "passed"
+   },
+   "infra": null,
+   "collection_errors": [],
+   "failure": []
+  },
+  "fails_on_buggy": true,
+  "passes_on_fixed": true,
+  "regression_buggy": {
+   "collected": 65,
+   "counts": {
+    "passed": 65
+   },
+   "infra": null,
+   "collection_errors": 0
+  },
+  "fault_region": {
+   "youtube_dl/utils.py": [
+    "unified_timestamp"
+   ]
+  },
+  "valid": true,
+  "seconds": 8.7
+ }
+}

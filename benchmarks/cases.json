@@ -1,0 +1,481 @@
+[
+ {
+  "case_id": "pyledger-1",
+  "source": "constructed",
+  "project": "pyledger",
+  "bug_report": "allocate() loses money. Splitting $100.00 three ways (`allocate(Money('100.00'), [1, 1, 1])`) returns parts that add up to $99.99 instead of $100.00. The docstring says the parts always sum exactly to the original amount.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "easy",
+  "category": "off_by_one"
+ },
+ {
+  "case_id": "pyledger-2",
+  "source": "constructed",
+  "project": "pyledger",
+  "bug_report": "Amounts are rounded incorrectly at exactly half a cent. Money('2.345') shows 2.34, but our README promises commercial rounding (half up), so it should be 2.35. Money('2.355') correctly gives 2.36.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "numeric"
+ },
+ {
+  "case_id": "pyledger-3",
+  "source": "constructed",
+  "project": "pyledger",
+  "bug_report": "Invoice totals are too high when an invoice has both a discount and tax. Example: two items at 50.00, discount 20.00, tax_rate 0.10 -> total() returns 90.00 instead of 88.00. Invoices without a discount are correct. This started after the latest release.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "regression"
+ },
+ {
+  "case_id": "schedkit-1",
+  "source": "constructed",
+  "project": "schedkit",
+  "bug_report": "parse_duration('250ms') raises ValueError('malformed duration') instead of returning 0.25. Durations like '1h30m' and '45s' parse fine. The README lists 'ms' as a supported unit.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "schedkit-2",
+  "source": "constructed",
+  "project": "schedkit",
+  "bug_report": "Business day counts are wrong after upgrading. business_days_between(date(2024, 1, 5), date(2024, 1, 6)) (a Friday) returns 0, but Friday is a working day so it should be 1. Some of our deadline calculations now skip Fridays.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "regression"
+ },
+ {
+  "case_id": "schedkit-3",
+  "source": "constructed",
+  "project": "schedkit",
+  "bug_report": "next_occurrence skips a whole week when the target weekday is today and the time hasn't passed yet. On Monday 2024-01-01 at 08:00, next_occurrence(now, weekday=0, hour=9) returns Monday 2024-01-08 09:00 instead of 2024-01-01 09:00.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "logic"
+ },
+ {
+  "case_id": "tinyconfig-1",
+  "source": "constructed",
+  "project": "tinyconfig",
+  "bug_report": "Profile overrides stopped working. With\n\n    Config.from_layers({'db': {'port': 5432}}, {'db': {'port': 6543}})\n\nI expect later layers to win (port 6543), but `cfg.get('db.port')` returns 5432 - the value from the first/default layer. Keys that only exist in the later layer do show up.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "easy",
+  "category": "regression"
+ },
+ {
+  "case_id": "tinyconfig-2",
+  "source": "constructed",
+  "project": "tinyconfig",
+  "bug_report": "`${VAR:-default}` does not fall back to the default when VAR is set to an empty string. With environ={'LOG_LEVEL': ''}, interpolating '${LOG_LEVEL:-info}' gives '' instead of 'info'. The README says `:-` should use the default when the variable is unset *or empty*.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "logic"
+ },
+ {
+  "case_id": "tinyconfig-3",
+  "source": "constructed",
+  "project": "tinyconfig",
+  "bug_report": "Since the last update, reading list elements by path fails. `Config({'servers': [{'host': 'a'}, {'host': 'b'}]}).get('servers.1.host')` raises ConfigError instead of returning 'b'. Plain nested dict paths like 'db.host' still work.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "regression"
+ },
+ {
+  "case_id": "tinyconfig-4",
+  "source": "constructed",
+  "project": "tinyconfig",
+  "bug_report": "ZIP codes lose their leading zero: a config value '02134' read via Config.get comes back as the integer 2134. The coerce_value docstring says integers with leading zeros are kept as strings.",
+  "regression_targets": [
+   "tests"
+  ],
+  "env": {
+   "python_image": "python:3.12-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "logic"
+ },
+ {
+  "case_id": "tqdm-3",
+  "source": "bugsinpy",
+  "project": "tqdm",
+  "bug_report": "Calling bool() on a tqdm progress bar that wraps a generator raises \"TypeError: object of type 'generator' has no len()\", e.g. `bool(tqdm(x for x in [1, 2, 3]))`. Truthiness should not require len(): tqdm(total=10) should be truthy, tqdm(total=0) and tqdm([]) falsy, and a generator-backed bar truthy.",
+  "regression_targets": [
+   "tqdm/tests/tests_tqdm.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [
+    "nose"
+   ],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "missing_method"
+ },
+ {
+  "case_id": "tqdm-9",
+  "source": "bugsinpy",
+  "project": "tqdm",
+  "bug_report": "Two problems with tqdm: (1) with unit_scale=True the SI-formatted numbers are rendered with the wrong precision at unit boundaries, e.g. format_meter(1, 9999, 1, unit_scale=True) should contain '10.0K ' and format_meter(1, 99999, 1, unit_scale=True) should contain '100K '; (2) len() of a tqdm created with a total but without an iterable fails instead of returning the total.",
+  "regression_targets": [
+   "tqdm/tests/tests_tqdm.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [
+    "nose"
+   ],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "hard",
+  "category": "numeric"
+ },
+ {
+  "case_id": "youtube-dl-1",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "Filtering on boolean fields with match_str / --match-filter behaves wrongly. `match_str('is_live', {'is_live': False})` returns True, so non-live videos pass an 'is_live' filter, and `match_str('!is_live', {'is_live': False})` returns False. For boolean fields, a bare field name should only match True, and '!field' should match False, None or a missing field. For non-boolean fields like 'title', the bare form should still mean 'present' (even an empty string).",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "logic"
+ },
+ {
+  "case_id": "youtube-dl-11",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "str_to_int crashes when it is given a value that is already an int: `str_to_int(523)` raises TypeError instead of returning 523. Some extractors pass numbers that are already integers.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "type_handling"
+ },
+ {
+  "case_id": "youtube-dl-13",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "urljoin mangles absolute URLs with non-HTTP schemes. `urljoin('http://foo.de/a/b/c.txt', 'rtmp://foo.de')` should return 'rtmp://foo.de' unchanged (as it does for http:// and https:// URLs), and `urljoin(None, 'rtmp://foo.de')` should also return 'rtmp://foo.de'.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-17",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "cli_bool_option fails when the option is not present in params: `cli_bool_option({}, '--check-certificate', 'nocheckcertificate', 'false', 'true', '=')` raises AssertionError. When the parameter is unset it should return an empty list (no CLI argument).",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "missing_guard"
+ },
+ {
+  "case_id": "youtube-dl-19",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "Output filenames expand environment variables that appear in video metadata. With outtmpl 'Hello %(title1)s' and a title of '$PATH', YoutubeDL.prepare_filename produces 'Hello ' followed by the contents of $PATH instead of the literal 'Hello $PATH' (similarly '%PATH%'). Also, outtmpl '%%' should produce '%' and '%%%%' should produce '%%'.",
+  "regression_targets": [
+   "test/test_YoutubeDL.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "hard",
+  "category": "logic"
+ },
+ {
+  "case_id": "youtube-dl-20",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "get_element_by_attribute misses elements that contain a value-less (boolean) attribute: for `<div itemprop=\"author\" itemscope>foo</div>`, `get_element_by_attribute('itemprop', 'author', html)` returns None instead of 'foo'.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-28",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "unescapeHTML crashes on out-of-range numeric character references: `unescapeHTML('&#2013266066;')` raises ValueError instead of leaving the unknown entity as is ('&#2013266066;').",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "error_handling"
+ },
+ {
+  "case_id": "youtube-dl-3",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "unescapeHTML does not decode an entity that follows a stray ampersand: `unescapeHTML('&a&quot;')` returns the input unchanged instead of `'&a\"'`.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-31",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "parse_duration fails on several human readable durations: `parse_duration('3 min')` should be 180, `parse_duration('2.5 hours')` should be 9000 and `parse_duration('5 s')` should be 5, but these do not return the expected values.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-32",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "strip_jsonp cannot handle JSONP callbacks followed by blank lines and a trailing JavaScript comment: for 'parseMetadata({\"STATUS\":\"OK\"})\\n\\n\\n//epc' the result is not valid JSON (json.loads should give {'STATUS': 'OK'}).",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-33",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "parse_iso8601 returns the wrong result for timestamps with fractional seconds: `parse_iso8601('2014-03-23T22:04:26.1234Z')` should be 1395612266.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-43",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "url_basename returns an empty string for URLs with several path components: `url_basename('http://media.w3.org/2010/05/sintel/trailer.mp4')` should return 'trailer.mp4'.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "dev",
+  "difficulty": "easy",
+  "category": "regex"
+ },
+ {
+  "case_id": "youtube-dl-5",
+  "source": "bugsinpy",
+  "project": "youtube-dl",
+  "bug_report": "unified_timestamp ignores the PM marker for some date formats: `unified_timestamp('May 16, 2016 11:15 PM')` should be 1463440500 (23:15 UTC) but the result is wrong.",
+  "regression_targets": [
+   "test/test_utils.py"
+  ],
+  "env": {
+   "python_image": "python:3.8-slim",
+   "pip_packages": [],
+   "pythonpath": [
+    "."
+   ]
+  },
+  "split": "heldout",
+  "difficulty": "medium",
+  "category": "logic"
+ }
+]

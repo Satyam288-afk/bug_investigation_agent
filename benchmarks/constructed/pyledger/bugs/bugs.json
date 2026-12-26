@@ -1,0 +1,50 @@
+{
+ "pyledger-1": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "pyledger/allocate.py",
+    "old": "    for i in order[:leftover]:",
+    "new": "    for i in order[:leftover - 1]:"
+   }
+  ],
+  "bug_report": "allocate() loses money. Splitting $100.00 three ways (`allocate(Money('100.00'), [1, 1, 1])`) returns parts that add up to $99.99 instead of $100.00. The docstring says the parts always sum exactly to the original amount.",
+  "root_cause": "Off-by-one in allocate(): only leftover-1 remaining cents are distributed (order[:leftover - 1]).",
+  "difficulty": "easy",
+  "category": "off_by_one"
+ },
+ "pyledger-2": {
+  "introduce": "initial",
+  "edits": [
+   {
+    "path": "pyledger/money.py",
+    "old": "from decimal import ROUND_HALF_UP, Decimal",
+    "new": "from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal"
+   },
+   {
+    "path": "pyledger/money.py",
+    "old": "    return Decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)",
+    "new": "    return Decimal(value).quantize(CENT, rounding=ROUND_HALF_EVEN)"
+   }
+  ],
+  "bug_report": "Amounts are rounded incorrectly at exactly half a cent. Money('2.345') shows 2.34, but our README promises commercial rounding (half up), so it should be 2.35. Money('2.355') correctly gives 2.36.",
+  "root_cause": "to_cents() quantizes with ROUND_HALF_EVEN (banker's rounding) instead of ROUND_HALF_UP.",
+  "difficulty": "medium",
+  "category": "numeric"
+ },
+ "pyledger-3": {
+  "introduce": "commit",
+  "commit_message": "Refactor invoice tax computation",
+  "edits": [
+   {
+    "path": "pyledger/invoice.py",
+    "old": "    def tax(self):\n        base = self.discounted_subtotal()",
+    "new": "    def tax(self):\n        base = self.subtotal()"
+   }
+  ],
+  "bug_report": "Invoice totals are too high when an invoice has both a discount and tax. Example: two items at 50.00, discount 20.00, tax_rate 0.10 -> total() returns 90.00 instead of 88.00. Invoices without a discount are correct. This started after the latest release.",
+  "root_cause": "Invoice.tax() computes tax on the undiscounted subtotal instead of the discounted subtotal.",
+  "difficulty": "medium",
+  "category": "regression"
+ }
+}

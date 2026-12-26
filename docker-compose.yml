@@ -1,0 +1,25 @@
+# Runs the API in a container. SECURITY NOTE: the service container gets the Docker socket so it can
+# start sandbox containers; that is equivalent to root on the host. The sandbox containers that run
+# untrusted repository code never receive the socket, network access or host credentials.
+# For maximum isolation run the service directly on the host instead (python -m app.main serve).
+#
+# Bind-mount sources must be host paths, so the state directory is mounted at the SAME absolute path
+# inside the container. Start with:  PD_STATE=$PWD/.proofdriven docker compose up --build
+services:
+  proofdriven:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      - ANTHROPIC_API_KEY
+      - PROOFDRIVEN_MODEL=${PROOFDRIVEN_MODEL:-claude-opus-5-6}
+      - PROOFDRIVEN_WORK_DIR=${PD_STATE}/work
+      - PROOFDRIVEN_REPOS_DIR=${PD_STATE}/repos
+      - PROOFDRIVEN_DATABASE_URL=sqlite:///${PD_STATE}/proofdriven.db
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PD_STATE}:${PD_STATE}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
